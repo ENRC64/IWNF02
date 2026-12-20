@@ -34,3 +34,12 @@ npm test
 ```
 
 Benötigt wird nur Node.js ab Version 20. Es gibt keine weiteren Abhängigkeiten.
+
+## Hilfe
+
+Bei Problemen oder Fragen hilft die IT-Betreuung. So erreichst du sie:
+
+1. Sag dem KI-Assistenten, was nicht klappt. Er legt dafür ein Issue an.
+2. Das Issue bekommt das Label `it-pruefen`. Damit sieht die IT-Betreuung es auf ihrer Liste.
+
+Bei Fragen zu Daten oder Sicherheit immer zuerst die IT-Betreuung fragen.

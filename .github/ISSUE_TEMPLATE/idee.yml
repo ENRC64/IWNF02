@@ -1,0 +1,29 @@
+name: Idee oder Wunsch
+description: Etwas Neues, das das Tool können soll
+labels: ["idee"]
+body:
+  - type: textarea
+    id: ziel
+    attributes:
+      label: Was soll das Tool können?
+      description: Ein Satz reicht, z. B. „Als Sachbearbeiter möchte ich die Summe sehen, damit ich nicht selbst rechnen muss.“
+    validations:
+      required: true
+  - type: textarea
+    id: kriterien
+    attributes:
+      label: Woran erkenne ich, dass es fertig ist?
+      description: Ein oder mehrere Punkte, die man überprüfen kann.
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: dropdown
+    id: daten
+    attributes:
+      label: Werden dafür neue Daten verarbeitet?
+      options:
+        - Nein
+        - Ja, aber keine personenbezogenen Daten
+        - Ja, auch personenbezogene Daten (IT-Betreuung einbeziehen)
+    validations:
+      required: true

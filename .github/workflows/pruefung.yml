@@ -1,0 +1,73 @@
+# Prüft jede Änderung. Ein Merge in main ist nur möglich, wenn diese Prüfung grün ist.
+# Schlägt etwas fehl, schreibt die Pipeline einen Kommentar in den Pull Request,
+# den ein KI-Assistent lesen und abarbeiten kann.
+name: Prüfung
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  pruefung:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash   # mit pipefail, damit ein Fehler vor "tee" nicht verschluckt wird
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Projektsteckbrief
+        id: steckbrief
+        continue-on-error: true
+        run: npm run steckbrief 2>&1 | tee steckbrief.log
+
+      - name: Code-Prüfung (ESLint)
+        id: lint
+        continue-on-error: true
+        run: npm run lint 2>&1 | tee lint.log
+
+      - name: Tests
+        id: tests
+        continue-on-error: true
+        run: npm test 2>&1 | tee tests.log
+
+      - name: Geheimnis-Suche (Gitleaks)
+        id: geheimnisse
+        continue-on-error: true
+        run: |
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
+          ./gitleaks git --redact --no-banner --exit-code 1 . 2>&1 | tee geheimnisse.log
+
+      - name: Abhängigkeiten auf Sicherheitslücken prüfen
+        id: abhaengigkeiten
+        continue-on-error: true
+        run: npm audit --audit-level=high 2>&1 | tee abhaengigkeiten.log
+
+      - name: Ergebnis zusammenfassen
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMMER: ${{ github.event.pull_request.number }}
+          ERGEBNISSE: |
+            Projektsteckbrief|${{ steps.steckbrief.outcome }}|steckbrief.log|PROJEKT.md vollständig ausfüllen.
+            Code-Prüfung (ESLint)|${{ steps.lint.outcome }}|lint.log|Gemeldete Stellen im Code korrigieren. Lokal prüfen mit npm run lint.
+            Tests|${{ steps.tests.outcome }}|tests.log|Fehlgeschlagene Tests lesen und den Code (nicht den Test) korrigieren, außer der Test ist fachlich falsch. Lokal prüfen mit npm test.
+            Geheimnis-Suche (Gitleaks)|${{ steps.geheimnisse.outcome }}|geheimnisse.log|Geheimnis aus dem Code entfernen und als GitHub Secret ablegen. Den Schlüssel als kompromittiert behandeln und erneuern.
+            Abhängigkeiten|${{ steps.abhaengigkeiten.outcome }}|abhaengigkeiten.log|Betroffenes Paket aktualisieren (npm audit fix) oder ersetzen.
+        run: bash scripts/pruefbericht.sh

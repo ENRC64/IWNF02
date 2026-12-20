@@ -14,7 +14,7 @@ label "bereit"    "1D76DB" "Erfüllt die Definition of Ready"
 label "blockiert" "B60205" "Kommt gerade nicht weiter"
 label "it-pruefen" "FBCA04" "IT-Betreuung soll sich das ansehen (z. B. Daten, Sicherheit)"
 
-# 2. Schutz für main: nur per Pull Request, kein Force-Push, kein Löschen
+# 2. Schutz für main: nur per Pull Request, Prüfung muss grün sein, kein Force-Push, kein Löschen
 gh api -X POST "repos/$repo/rulesets" --input - > /dev/null <<'JSON'
 {
   "name": "main schützen",
@@ -29,7 +29,10 @@ gh api -X POST "repos/$repo/rulesets" --input - > /dev/null <<'JSON'
         "dismiss_stale_reviews_on_push": false,
         "require_code_owner_review": false,
         "require_last_push_approval": false,
-        "required_review_thread_resolution": false } }
+        "required_review_thread_resolution": false } },
+    { "type": "required_status_checks", "parameters": {
+        "strict_required_status_checks_policy": false,
+        "required_status_checks": [ { "context": "pruefung" } ] } }
   ]
 }
 JSON

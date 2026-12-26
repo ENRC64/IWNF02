@@ -29,6 +29,21 @@ Diese Regeln gelten für jeden KI-Assistenten in diesem Repository.
 - Tests löschen oder abschalten, damit die Prüfung grün wird.
 - Neue Abhängigkeiten ohne Grund hinzufügen. Wenn nötig, im Pull Request begründen.
 
+## Wenn die Geheimnis-Suche anschlägt
+
+1. Fundstelle im Kommentar „Prüfung fehlgeschlagen“ lesen (Datei, Zeile, Commit).
+2. Das Geheimnis gehört nicht in den Code. Wird es gebraucht, als GitHub Secret anlegen lassen und im Code nur den Namen verwenden.
+3. Branch neu aufbauen, damit das Geheimnis auch aus der Historie verschwindet:
+   ```bash
+   git fetch origin
+   git reset --hard origin/main      # Branch auf den Stand von main setzen
+   # Änderung erneut machen, diesmal ohne Geheimnis
+   git commit -am "…"
+   git push --force                  # nur auf den eigenen Branch, nie auf main
+   ```
+4. Dem Fachanwender sagen, dass ein echter Schlüssel sofort ungültig gemacht und erneuert werden muss.
+   Er bleibt über die alte Pull-Request-Historie auf GitHub sichtbar.
+
 ## Projektsteckbrief
 
 `PROJEKT.md` muss immer aktuell sein. Ändern sich Zweck, Nutzer oder verarbeitete Daten, passe den Steckbrief im selben Pull Request an.

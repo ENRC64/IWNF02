@@ -52,7 +52,7 @@ jobs:
         continue-on-error: true
         run: |
           curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
-          ./gitleaks git --redact --no-banner --exit-code 1 . 2>&1 | tee geheimnisse.log
+          ./gitleaks git --redact --verbose --no-color --no-banner --exit-code 1 . 2>&1 | tee geheimnisse.log
 
       - name: Abhängigkeiten auf Sicherheitslücken prüfen
         id: abhaengigkeiten
@@ -68,6 +68,6 @@ jobs:
             Projektsteckbrief|${{ steps.steckbrief.outcome }}|steckbrief.log|PROJEKT.md vollständig ausfüllen.
             Code-Prüfung (ESLint)|${{ steps.lint.outcome }}|lint.log|Gemeldete Stellen im Code korrigieren. Lokal prüfen mit npm run lint.
             Tests|${{ steps.tests.outcome }}|tests.log|Fehlgeschlagene Tests lesen und den Code (nicht den Test) korrigieren, außer der Test ist fachlich falsch. Lokal prüfen mit npm test.
-            Geheimnis-Suche (Gitleaks)|${{ steps.geheimnisse.outcome }}|geheimnisse.log|Geheimnis aus dem Code entfernen und als GitHub Secret ablegen. Den Schlüssel als kompromittiert behandeln und erneuern.
+            Geheimnis-Suche (Gitleaks)|${{ steps.geheimnisse.outcome }}|geheimnisse.log|Fundstelle steht unten (File, Line, Commit). Ein neuer Commit reicht nicht, weil die Suche die ganze Historie des Branches prüft. Branch ohne das Geheimnis neu aufbauen, siehe AGENTS.md Abschnitt „Wenn die Geheimnis-Suche anschlägt“. Den Fachanwender informieren: Ein echter Schlüssel muss sofort erneuert werden.
             Abhängigkeiten|${{ steps.abhaengigkeiten.outcome }}|abhaengigkeiten.log|Betroffenes Paket aktualisieren (npm audit fix) oder ersetzen.
         run: bash scripts/pruefbericht.sh

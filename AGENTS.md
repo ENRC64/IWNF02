@@ -21,6 +21,9 @@ Diese Regeln gelten für jeden KI-Assistenten in diesem Repository.
    und pushe erneut. Frage den Fachanwender nur, wenn eine fachliche Entscheidung nötig ist.
 8. **Freigabe:** Sag dem Fachanwender in ein bis zwei Sätzen, was sich geändert hat und wo er es ansehen kann.
    Gemergt wird erst, wenn er zustimmt.
+9. **Bereitstellung:** Nach dem Merge veröffentlicht der Workflow „Bereitstellung“ den Ordner `app/` automatisch
+   über GitHub Pages. Warte, bis der Lauf grün ist (`gh run list --workflow bereitstellung.yml`), und nenne dem
+   Fachanwender den Link zur Seite (`gh api repos/{owner}/{repo}/pages --jq .html_url`).
 
 ## Verboten
 
